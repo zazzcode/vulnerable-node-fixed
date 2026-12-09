@@ -1,0 +1,57 @@
+# Execute a phase
+
+One executor applies one phase document exactly, then writes the checkpoint. The phase document is
+the work order: the executor needs it, `plan.md` for the run facts and the files the steps name. A
+lower-cost model is enough (`guides/roles.md`; start it with `templates/handoff-prompt.md`). Each
+phase has its own executor, one writer per checkout, and a separate reviewer for the draft pull
+request.
+
+## Before the first step
+
+Check the working directory, the branch named in `## Checkpoint`, a clean tree and that every phase
+under `## Depends on` is committed on the branch. Phase `00` creates the branch from the starting
+commit and commits the plan documents and the framework install on it, with
+`git add -f` for `.zazzles/runs/<run-id>/plan.md` and `.zazzles/runs/<run-id>/plan/` because the runs
+folder is ignored. No secret, `.env` file or raw audit cache is committed. The executor does not
+carry out a refactor sized large; it stops that phase until the person's answer and a greenlit
+specification exist (`process/04-specify.md`).
+
+## Apply the steps
+
+Run the steps in order, each in its working directory, with the exact command or edit. Step 1
+checks the preconditions and changes nothing. A precondition mismatch means stop and report, never
+`## Undo`. After each step compare the result with its expected result. When a step fails, or its
+result differs, follow `## If a step fails`. When that section is silent, the executor stops that
+phase and reports the step, the command, the output and the expected result. It never improvises
+another command, a different version or a skipped check, and it never edits the phase document to
+fit what happened. Seeing a different resolution or a different audit count than the phase states is
+such a difference: the executor stops and reports it (never "close enough"), and the Lead re-runs the
+dry run and revises the plan. The last step of the phase commits its files. `## Verify` runs on that
+commit: every check must give its expected result, including the audit of the commit. When Verify
+fails, run `## Undo`, then stop and report both numbers.
+
+## Commit and checkpoint
+
+Stage only the files the steps changed. After a passing Verify, tag the commit and save the checkpoint description beside the plan as
+`.zazzles/runs/<run-id>/checkpoints/<nn>-<slug>.md`: what the phase did, each Verify result against
+its expectation, the audit result after the phase and any report. When publishing is granted
+(`guides/run-authority.md`), push the branch and open the draft with that description as its body:
+
+```text
+gh pr create --draft --repo <owner>/<repository> --base <base-branch> --head <branch> --body-file <checkpoint file>
+```
+
+The repository and the base are always written out: the repository the request names and the base
+branch recorded with the starting commit in `## Run`. The command never defaults to a fork's parent. The executor never
+merges, marks a pull request ready or pushes to the integration or default branch. When there is no
+hosted repository or no grant, the checkpoint is a local commit and tag
+(`zazzles/<run-id>/<nn>`) plus the saved description.
+
+## Keep the Lead thin and resumable
+
+After each phase the Lead rewrites `.zazzles/runs/<run-id>/run-state.md` in full (`templates/run-state.md`):
+each phase's state, branch, head commit, pull request, open report and next action, and every running
+agent. Agent reports are capped at about 15 lines: verdict, commit, deltas and blockers; detail goes
+to the checkpoint file. Hand off at about 60% of the context budget or about 15 agent reports, and
+write `.zazzles/runs/<run-id>/handoff-<n>.md` from the run state. Record each committer directive in
+`.zazzles/runs/<run-id>/context.md` when it arrives.

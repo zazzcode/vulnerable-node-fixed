@@ -7,3 +7,5 @@ access.log
 .idea/
 .vscode/
 docs/screenshots/*.tmp.png
+# Zazzles audit output
+.zazzles/ephemeral/

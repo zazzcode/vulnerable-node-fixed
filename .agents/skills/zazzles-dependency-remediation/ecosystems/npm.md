@@ -53,6 +53,7 @@ dependency class with `--save-dev`, `--save-optional` or `--save-peer` as the de
 | Transitive refresh within its parents' ranges | `npm update <package> [<package> ...]`: manifest unchanged |
 | Parent bump | `npm install <parent>@<target>`, as a direct dependency |
 | Override past parent selectors | `npm pkg set 'overrides[<name>@<from>]=<to>'` for each installed version, then `npm install --package-lock-only` |
+| Removal of an override entry | `npm pkg delete 'overrides[<name>@<from>]'` (the dry run proves the key form), then `npm install --package-lock-only` |
 | Removal of an unused dependency | `npm uninstall <package>` (`--workspace <member>` for a member), then the project's locked install |
 
 Preview every parent-led change, and any refresh that earlier moved unrelated packages, on a copy
@@ -78,6 +79,8 @@ Release age. npm reads `min-release-age` (days) from the project's `.npmrc`; the
 carries that file, so the install passes nothing. A project that declares none runs under the audit's
 floor, which the planner checks as a publish-time comparison, with no flag added.
 
+npm's manifest-writing commands (`npm pkg set`, `npm pkg delete`, `npm install <package>@<target>`) may add a final newline: prefer a patch file for a hand edit, and let the package manager write only the lockfile.
+
 An audit of a copy that has only the manifest and lockfile (no source) turns direct dependencies into
 removal rows, so a preview audit on such a copy is read for affected copies only, or is run on a full
 copy.
@@ -100,8 +103,7 @@ for both scopes: `npm audit --package-lock-only --include=dev --json` and
 findings were reported. The native report counts vulnerable package names and includes packages
 affected through their dependencies, so its totals are not comparable with record or advisory
 counts. A native fallback is
-`npm audit --json` with `--omit=dev` for production. Retain the raw output in the run and compare
-advisory IDs and aliases for equivalent coverage. Report any unmatched scope or failed tool run.
+`npm audit --json` with `--omit=dev` for production. Save native evidence. The recorded command passes `--comparison-context` with npm and Node identities. Without Audit the effect remains unverified.
 
 ## Pitfalls
 

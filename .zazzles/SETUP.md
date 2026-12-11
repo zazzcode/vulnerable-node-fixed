@@ -36,6 +36,19 @@ tools available. Use an existing Dependency Audit `findings.json`, or create one
 the `audit` command in step 8. Use the same coding tool locally and in the cloud so its
 sessions look in the same project skill folder.
 
+### PHP and Python audit tools
+
+| Project input | Tools to put on the trusted PATH used by Audit |
+| --- | --- |
+| PHP with `composer.json` and `composer.lock` | PHP CLI with JSON, OpenSSL and cURL, plus **Composer 2.11.4** for remediation work. Bound capture was qualified on PHP 8.6.0. |
+| Python with pinned requirements and no supported lockfile | An isolated environment with **pip-audit 2.10.1** and `filelock`. Python 3.12 is the tested interpreter. |
+| Python with `uv.lock`, `poetry.lock`, `Pipfile.lock`, `pdm.lock` or `pylock.toml` | **OSV-Scanner 2.7.1**. Audit reads the existing lock directly. |
+
+Provision the detector for each project input. Run `audit tools` in the same
+shell as the audit and check the detector version and flag support. A supported Python lockfile
+takes precedence over requirements in the same directory. For metadata-only projects, obtain a
+reviewed lockfile or exact pins. An existing audit bundle can be read without running a detector.
+
 ### Prepare the test environment
 
 Identify a repeatable operation that exercises the dependency, such as a login followed
@@ -253,6 +266,7 @@ Implementation approval for yourself.
 | `tests.max_per_unit` | `5` | Set the maximum number of new tests to propose per unit. |
 | `spec_review.tier1_separate` | `false` | Use a separate reviewer for Tier 1 batch specifications. |
 | `pull_requests.stacking` | `null` | How a stacked pull request is built: `gh-stack`, `explicit-bases` or `off`. `null` uses the GitHub CLI stack extension when it is installed and explicit base branches otherwise. |
+| `upgrades.posture` | `"living"` | Which line a plan targets when a major must be crossed: `living` plans the newest supported line when it clears at least as much and its refactor is not large, `frozen` plans the smallest move that clears. An absent key means `living`. |
 
 On an existing installation, read `checkpoints.c1_scope` as an alias for `checkpoints.scope`
 and `checkpoints.c2_grouping` as an alias for `checkpoints.plan_grouping`. Use the new key
@@ -260,9 +274,9 @@ whenever present, including an explicit `null`. Leave existing settings unchange
 
 ### Stacked pull requests (optional)
 
-The agent builds the fixes in order on one local branch. When you authorize publication, it
-delivers them as a stack by default: each pull request builds on the one before it, and it tells
-you why at plan approval. The `zazzles-stacked-prs` skill manages the layers and needs no setup.
+The plan decides for each phase whether its pull request is `parallel` (off your base branch) or
+stacked on the phase it depends on, and says why in its `### Pull requests` section. The
+`zazzles-stacked-prs` skill manages the stacked layers and needs no setup.
 To let it use the GitHub CLI stack extension, install it yourself and check it:
 
 ```sh
@@ -288,12 +302,12 @@ pull request should instead wait for its predecessor to merge.
   remaining package path, the parent that controls it and the next step.
 - **You need findings.** Make sure the repository's root `.gitignore` ignores
   `.zazzles/ephemeral/` and that change is committed. Then, from the project root, run this with
-  Dependency Audit installed, choosing a folder that does not exist yet:
+  Dependency Audit installed. Prepare the run comparison-context declaration as described in the installed audit-evidence playbook, using the same run ID below:
 
   ```sh
   audit_output=".zazzles/ephemeral/$(date +%Y-%m-%d)-1/audit-start"
   audit run --target . --scope all --package-freshness --remediation-facts --no-input \
-    --out "$audit_output"
+    --comparison-context "${audit_output%/*}/comparison-context.json" --out "$audit_output"
   ```
 
   Give the agent the resulting `findings.json` path in `"$audit_output"`. Keep the referenced

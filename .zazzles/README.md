@@ -2,7 +2,7 @@ New to Zazzles? Read [SETUP.md](SETUP.md).
 
 # Zazzles Remediation Skills
 
-- Installer version `0.1.0-dev`, source commit `0cd871cc74cd77a0c16d51a6b820315e3eb0417d`
+- Installer version `0.2.0-dev`, source commit `5021094a83bc2a9e1c90cbb2c141165b35ecfcf8`
 - Full skills in `.agents/skills`
 - Pointer folders: .claude/skills
 

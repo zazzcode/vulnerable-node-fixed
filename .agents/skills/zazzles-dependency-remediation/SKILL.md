@@ -52,6 +52,8 @@ Load for every session: this file, `guides/guardrails.md` and `guides/untrusted-
 | Closeout | `process/09-closeout.md` | Reconciled records, verdict, independent closeout review |
 | Resume a run | `.zazzles/runs/<run-id>/run-state.md`, `.zazzles/runs/<run-id>/context.md` and the plan's Phases table, then the row for the step the state names | The state's next step |
 
+At plan sign-off the planner must run the self-check in `process/03-plan.md` on its own plan.
+
 A planning session never loads `process/04-specify.md` through `process/09-closeout.md`, the
 closeout, run-log or handoff templates, or the delivery and review skills.
 
@@ -80,7 +82,7 @@ closeout, run-log or handoff templates, or the delivery and review skills.
 | The closeout's timing record | `templates/phase-timing.md` |
 | An executing run's state, or a code phase's carry-forward seed | `templates/run-state.md`, `templates/carry-forward.md` |
 | Planning resource lanes and what may run concurrently | `guides/parallel-work.md` |
-| Choosing the publication form at draft publication, or a tested base with a different framework setup | `guides/pr-topology.md`; to publish a stack also the `zazzles-stacked-prs` skill |
+| Cutting, verifying and publishing a phase's pull request branch (its Delivery value) | `guides/pr-topology.md`; to publish a stack also the `zazzles-stacked-prs` skill |
 | Starting a separate agent | `guides/roles.md` and `templates/handoff-prompt.md` |
 | Writing or reviewing a specification | The `zazzles-spec-builder` skill, in the mode needed |
 | Execution by the separate implementer | `zazzles-spec-driven`, then `zazzles-pr-builder` for draft packaging |

@@ -16,7 +16,7 @@ understand the change and its justification from them alone.
 | Summary | Two to four sentences: the findings cleared, the route, and the outcome |
 | What was done | Every concrete change: manifest edits with old and new versions and ranges, the exact package-manager commands, the lockfile effect, and code, configuration, test, CI and documentation edits by file, including anything removed. Nothing changed is left unlisted |
 | Why (justification) | For each change: the advisory or finding it clears, why this route, the alternatives rejected with evidence, behavior changes and their risk, the training-app decision where it applies, and the approval behind it |
-| Incidental security effects | Code-level effects for the carry-forward list, or `none` |
+| Incidental security effects | Code-level effects for the carry-forward list, or `none`. Apart from them, under `Left for the code scan`, each `defer to code scan` row of this pull request's phases |
 
 Evidence sections follow: audit delta, residuals with controllers, lockfile changes, sequence,
 verification, rollback, review notes and the decision trail to the tracked specification. Fill the
@@ -45,8 +45,8 @@ The local body file is the only source for a hosted body. After each post or edi
 text beside it. Before any later edit, compare the hosted body with that saved copy and stop on any
 difference: a direct edit on the host would otherwise be silently reverted.
 
-Check the base against `guides/pr-topology.md`: the draft publication decision fixes each PR's target (the
-repository's integration branch for the bottom item, the parent branch for a stacked layer). The
+Check the base against `guides/pr-topology.md`: each PR's target is its phase's `Delivery` value
+(`process/03-plan.md`): the base branch, or the branch of the phase it stacks on. The
 Lead publishes a stack with the `zazzles-stacked-prs` skill's `SKILL.md`. Draft publication applies to each layer on its own. Recommend opening a draft.
 
 **With the start request's draft grant** (`guides/run-authority.md`) the Lead runs the local review

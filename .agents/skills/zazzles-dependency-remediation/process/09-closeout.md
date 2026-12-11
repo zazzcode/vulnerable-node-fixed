@@ -38,8 +38,8 @@ ecosystems as outside the planner's scope, as the plan records them.
 | `deferred by scope` | The committer excluded it, with the recorded reason. |
 | `newly introduced` | Present after and absent before. Name the change that introduced it. |
 
-Normalize identifiers before comparing. Treat a missing or null alias list as empty, compare an
-advisory by any shared ID or alias, and keep a record with no fix target in the ledger. Report
+Use the final bounded and threshold comparisons from `process/03-plan.md`. Cite their IDs
+and the deciding rows and retain each hold, weaker basis and record without a fix target. Report
 each count with its unit: package and version records, installed paths, distinct advisories,
 advisory occurrences, or the native tool's vulnerable package entries. Never place numbers with
 different units in one comparison. Confirm the number of dispositions equals the number of
@@ -54,8 +54,19 @@ Held items are their own category in the report, with their prerequisites. Super
 what superseded them. Write `.zazzles/runs/<run-id>/carry-forward.md` from
 the items' **Incidental security effects** and the code-level exploit-positive tests left as
 `keep (code phase)` (file and scenario), so the code-scan phase verifies and skips what the
-dependency routes already fixed. List every container, network and volume the run created and
+dependency routes already fixed. Add the `defer to code scan` rows of every phase, as their own table apart from the fixed weaknesses; the code scan confirms them as known starting points, not as findings already triaged. List every container, network and volume the run created and
 confirm each was removed.
+
+Every decision row that starts `Later line not taken:` is listed in the report with its measured size, so
+the person can ask for that line in a later run.
+
+## Framework feedback
+
+Under a `Framework feedback` heading the report lists every material finding of the run's plan
+reviews (`.zazzles/runs/<run-id>/plan-review-<n>.md`): the round, the finding in one line and its class. `mechanical` is a
+finding a structural check of the plan documents could have caught; `judgment` is any other. Say
+`No material plan review finding.` when there is none. The list is for the framework's maintainers.
+The run changes no installed file.
 
 ## Give three separate results
 

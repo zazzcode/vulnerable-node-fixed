@@ -4,6 +4,7 @@ A planning run writes these under `.zazzles/runs/<run-id>/`, from the skeletons 
 and `templates/plan-phase.md`, and nothing else:
 
 ```text
+plan/phases/<nn>-objective.json   reviewed comparison objective when the phase promises clears
 plan.md                      the top-level plan
 plan/phases/<nn>-<slug>.md   one document per phase, numbered in apply order
 evidence/                    what the planner keeps, linked from the plan, never pasted
@@ -16,7 +17,9 @@ that a request for a code phase has `carry-forward.md` seeded at planning (`temp
 Fill every cell; an angle-bracket hint left in either document fails the lint. Write the Summary last:
 `### Owner or committer input needed` is a table of questions or the single line `None. Every decision
 in this plan has a recorded default.`; `### Left open` lists each group with copies, worst severity,
-reason code and route or re-check condition, or says `Nothing is left open.`
+reason code and route or re-check condition, or says `Nothing is left open.` `### Target line` follows it
+(`guides/target-line.md`): one row per candidate, or `No phase crosses a major.`, or
+`Posture frozen: smallest clearing move.`; the Run table has an `Upgrade posture` row.
 
 ## Form phases
 
@@ -55,13 +58,18 @@ cleared by row n`; the last applies to a row whose `Clears` is `0` (a number, no
 the dry-run audit after row n's phase shows its copies gone (`guides/audit-digest.md`). A left-open
 group whose copy changes identity (`becomes_locked_copy`) is ledgered as the detail guide says.
 
-Every phase names what it clears, from the digest's `Clears` and `Open`, confirmed by the dry run; a
+Ledger each unaudited member lockfile by path, with zero copies. Remove a stale lock only if the
+owner lock covers the member, else mark `left open` with reason `member_lockfile_unaudited` and route.
+
+Every phase predicts what it clears from the digest and checks the prediction with the dry-run
+comparison under its own objective (see `guides/phase-writing.md`); a
 phase that only prepares says "clears 0".
 
 ## Decision policy
 
-The only question a plan puts to a person is the size of a refactor. Everything else is decided with
-the defaults of `process/01-intake.md` and recorded under `## Decisions taken on a default`.
+The only question a plan puts to a person is the size of a refactor; it also offers the code weakness
+options of `guides/phase-writing.md`. Everything else is decided with the defaults of
+`process/01-intake.md` and recorded under `## Decisions taken on a default`.
 
 - Removal of an unreferenced dependency and a reviewed override apply without asking. A removal is
   checked by the planner's own search and by the project's build and tests after the uninstall.
@@ -74,6 +82,8 @@ the defaults of `process/01-intake.md` and recorded under `## Decisions taken on
   inside its parents' ranges, recorded as `derived by planner`. An entry the planned parents make redundant is removed in the same phase; an entry
   stays only when removing it would bring back an affected or otherwise unwanted version, and the plan
   says what it still does. The route not taken is listed with its dry-run result.
+- A plan that crosses a major chooses its target line by `guides/target-line.md` (`latest` or `smallest`),
+  recorded under decisions, never asked.
 - Critical, high and known-exploited copies are cleared or have a named route. A moderate or low copy
   that only a refactor would clear may stay open with the evidence that it is not reached (the
   record's `usage` and the planner's search).
@@ -86,16 +96,61 @@ the defaults of `process/01-intake.md` and recorded under `## Decisions taken on
   reaches the blocked phase.
 - Anything else listed under owner input is a defect the plan review reports.
 
+## Pull request delivery
+
+Decide per change phase how its pull request is delivered, and document the reason and the evidence
+in the `Delivery` column and `### Pull requests` of the plan.
+
+- `parallel`: the pull request targets the run's base branch and can be reviewed and merged in any
+  order relative to other parallel phases. Allowed only when its `## Depends on` lists nothing but
+  the baseline and the planner dry-ran it alone on the base (its steps, Verify and per-phase audit
+  succeed with nothing else applied; the digest's `Alone` column forecasts this, the dry run proves
+  it). The alone-run's expected results are saved under `evidence/dry-run/alone-<nn>/`, because
+  lockfile hashes, diff lines and the audit count differ from the serial run's.
+- `stacked on <nn>`: the pull request targets the branch of phase `<nn>`. Required when the phase
+  functionally depends on `<nn>` (a `needs:#n`, a parent that must move first, a joint member, an
+  override that backs up a parent move, an edit to a file the earlier phase rewrites) or when it was
+  not proven alone; its expectations are saved under `evidence/dry-run/stacked-<nn>-on-<mm>/`, or the
+  plan says its stack parent chain equals the serial apply order. A phase stacks on the nearest phase
+  it needs, not on the previous phase by position.
+- `none` is for any phase that changes no tracked file: it is `Delivery: none` and opens no pull
+  request (the final verification; the baseline, since the framework install is committed before
+  planning). Plan documents, evidence and checkpoint descriptions stay under the ignored
+  `.zazzles/runs/<run-id>/` and are not committed by default. A request may ask for the plan documents
+  to be committed; then phase 00 commits them (scrubbed as `guides/phase-writing.md` says) and is the
+  first pull request on the base, needing no alone-run.
+
+Two parallel pull requests that change the lockfile or the same manifest conflict when the second
+merges: its lockfile is regenerated on the new base by rerunning that phase's own commands, never
+merged by hand, and its Verify rerun. `### Pull requests` says for each pair of parallel phases whether
+they touch a common file and recommends a merge order: severity cleared, critical first, then the
+smaller change first. Beyond parallel pairs, order whole stacks and parallel phases by the highest severity each clears, critical first; a parallel phase that is not part of a stack is placed where the serial order applies it when its severity ties or is lower, so the recommended order equals the serial apply order whenever that satisfies the severity rule (no replay needed then); when it differs, the replay rule applies; a parallel phase that clears nothing but is the stack parent of a phase that
+clears copies is ordered by the highest severity its stack clears. `Clears` and `Open after` in the
+Phases table hold for the serial run branch only, and the `### Pull requests` table gives each branch's
+own copies open. When the recommended order differs from the serial apply order, the plan replays the
+recommended order once in the dry run (each later change regenerated by its own commands on the new
+base, Verify rerun), saves it under `evidence/dry-run/merge-order/`, and states that other merge
+orders have no saved expectations and that after any regenerate the phase's Verify decides; when the
+recommended order's end state equals the serial end state byte for byte, the plan says so. The serial run branch, with every phase applied in order and the final
+verification run, stays the verified combined result and the reference for the final audit. When
+alone-runs for every phase are unaffordable, classify by functional dependency first, alone-run the
+phases that would be parallel in order of severity cleared, and stack any phase not proven alone on its
+predecessor in apply order, with the reason "not proven alone". Never claim `parallel` without the
+alone-run. With nothing published (no hosted repository or no grant) the topology is still decided and
+documented, and the checkpoints are local branches and tags.
+
 ## Baseline phase
 
 Phase `00` runs before any change, on a branch from the starting commit (default name
 `zazzles/<run-id>`). Its first step establishes the tools every later command names (`audit`, the
 package manager, the runtime, the container tool): an exact check command for each with its expected
 output, the version the dry run used and the accepted difference written as a rule the executor can
-test (exact, or the same major and minor), otherwise stop and report; the absolute path or `PATH`
-line the executor exports. A container image selected by a floating tag is held to a testable pattern,
+test (exact, or the same major and minor), otherwise stop and report; the absolute path or variable the executor exports
+(`guides/phase-writing.md`). A container image selected by a floating tag is held to a testable pattern,
 never "a newer patch release". The audit binary's identity is its SHA-256 and the audit build in the
-digest header, since its `version` output may be only `dev`. Then: create the branch; install
+digest header, since its `version` output may be only `dev`. For a tool that changes during planning,
+re-qualify it against the starting evidence (rerun the starting audit, compare with the saved digest),
+pin its SHA-256, and rerun the dry run with it; phase 00 stops when the tool on disk differs. Then: create the branch; install
 with the project's own policy (lockfile-frozen install, script and release-age settings unchanged);
 run the build and test commands, found in the manifest scripts, CI files and README, each with its
 working directory. When a check needs an external service, say how it is provided (the project's
@@ -110,17 +165,13 @@ of the phase's commit. A teaching or exploit test kept for a code phase is liste
 
 ## Final verification phase
 
-The last phase runs the audit command recorded in `## Run` on the result into a fresh folder under
-`.zazzles/ephemeral/<run-id>/`. The prediction is the saved dry-run digest, so the final verification
-phase compares against this dry-run digest (or the starting digest when no dry-run audit ran): the
-Verdict, action and left-open tables of the two digests, through a command that drops the
-run-specific lines (the header line with `generated`, the `Scope` condition with the target revision
-and the `Limits` condition with the skipped-directory count), with `diff` printing nothing. A
-digest with zero affected copies prints its advisory-source lines differently; compare the counts. A
-clean digest may still print a `Copies: partial (<reason>)` run condition: the phase cross-checks a
-zero result with the package manager's own audit in the scopes audited and records the run condition. The
-phase also reruns the baseline checks and compares them with phase `00`. A difference stops the phase
-and is reported with both numbers; it is never explained away.
+Compare the baseline and final audit with `bounded` and `threshold` objectives, a
+`severity_floor` of `high` and all projects/members. Reconcile approved deferrals using
+Final objectives in `guides/phase-writing.md`. The reproduction check uses the dry-run digest's
+copy list. For `Copies: partial (<reason>)` the phase cross-checks a zero result with the package
+manager's own audit in the scopes audited and records the run condition. The phase also reruns the
+baseline checks and compares them with phase `00`. A difference stops the phase and is reported with
+both numbers; it is never explained away.
 
 ## Dry run
 
@@ -135,9 +186,11 @@ a default project name) is not run: its assertions run against the loopback stac
 `Not verified as written` with the reason. `## Run` lists what the run writes outside the checkout
 (package-manager and audit caches, container images and build cache, temporary files) and what
 teardown leaves. Save the output under `evidence/dry-run/`, linked from the step that ran it. A failing
-command is fixed in the plan. Run one `## Undo` followed by a second apply of that phase at least once
-per plan, and say which phase proved the retry path. Nothing is applied to the target while planning:
+command is fixed in the plan; every phase's `## Undo` is run once, and at least one phase's `## Undo` is followed by a second apply (the retry proof), and say which phase proved the retry path. Nothing is applied to the target while planning:
 the dry run in a disposable copy is planning, the baseline on the target is execution.
+
+The reproduction check compares the affected copy set with the saved dry-run list on each branch.
+The effect check in `guides/phase-writing.md` owns every claim of clearance.
 
 When any phase waits for an answer, the dry run is run in the order the plan will really execute, with
 the recommended answer applied (the waiting phase skipped when the recommended answer is "large,
@@ -148,15 +201,18 @@ The Summary's Phases table and Counts state the held end state when a phase is h
 In that run an audit is taken in the disposable copy after each change phase's commit as well as at
 the end (the cache is warm), and each saved digest gives that phase's copies open and is what the
 executor's per-phase Verify compares with. Output folders for the target are named per phase and per
-attempt. After the last change phase run the audit command of `## Run` on the disposable copy (output under
-`.zazzles/ephemeral/<run-id>/dry-run-audit/`, never committed) and copy its `digest.md` to
-`evidence/dry-run/` as the prediction. Counts and each phase's open after must agree with it. Where it differs
+attempt. After the last change phase run the audit command of `## Run` on the disposable copy with `--out` at
+the same relative path the executor will use; copy the bundles into the target's ignored
+`.zazzles/ephemeral/<run-id>/dry-run-audit/` and the digests into `evidence/dry-run/`, the last as the
+prediction. An audit gap is a row whose Decision cell starts with `Audit gap:` in the decisions table. Counts and each phase's open after must agree with it. Where it differs
 from what the starting digest predicted (a copy the digest left open is cleared, or one it cleared
 stays), the plan follows the dry-run audit, says so under decisions and records an Audit gap line with
 both numbers. Record the saved digest in the `Dry-run audit` row of `## Run`. If the audit cannot be
 run (no network, no key), say so in that row; predictions stay those of the starting digest.
 
 ## Write the phase documents
+
+Record and reuse the `--comparison-context` path from `## Run`.
 
 Write each phase by `guides/phase-writing.md` and `templates/plan-phase.md`. `## Run` records the plan
 time. Each expected result that depends on the registry or on advisory data on the day is the dry run's
@@ -170,11 +226,17 @@ the tool version.
 - [ ] The ledger has one line and one disposition per digest row, set member and left-open group, its
   copies sum to the affected total, and the phase order follows the digest (`needs:#n`, joint members).
 - [ ] Every critical, high and known-exploited copy is cleared or has a named route; owner input lists
-  only refactor sizes, and each default taken is under decisions.
+  only refactor sizes and weakness options, and each default taken is under decisions.
 - [ ] Every command was run in the dry run, or its phase says `Not verified` with the reason; each
-  phase states copies cleared and open after, and the final phase compares them with the saved
-  dry-run digest, or `## Run` says why it could not run.
+  phase cites the comparison objective, actual parent and comparison ID or its hold. Final
+  bounded and threshold results reconcile to the ledger, including unaudited member lockfiles.
+- [ ] Each crossed major has its `### Target line` rows and evidence, or the section says why none.
 - [ ] No secret, `.env` value, raw audit cache or unfilled hint is in any plan document.
-- [ ] `scripts/plan-lint.sh .zazzles/runs/<run-id>` passes and the plan review
-  (`zazzles-remediation-plan-review`) is dispatched; when the request reserves the plan review, the
+- [ ] Self-check: the planner opens the check table of the `zazzles-remediation-plan-review` skill (now,
+  not earlier), walks it against its own plan, corrects what it finds and records the result in
+  `Review status` (`Self-check: <date>, <n> corrected`).
+- [ ] `scripts/plan-lint.sh .zazzles/runs/<run-id>` passes.
+- [ ] The latest `.zazzles/runs/<run-id>/plan-review-<n>.md` is `ready` and names the SHA-256 of this `plan.md`. On `revise`
+  the planner revises and a fresh reviewer reviews again, three rounds at most
+  (`guides/checkpoints.md`, Plan review rounds). When the request reserves the plan review, the
   planner stops after the lint and says so.

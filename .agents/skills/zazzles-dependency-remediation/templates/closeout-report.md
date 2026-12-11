@@ -61,7 +61,7 @@ a finding disposition.
 
 Copy each item's **Incidental security effects** into `.zazzles/runs/<run-id>/carry-forward.md`.
 The code scan verifies each entry on the combined candidate and excludes it when fixed. Write
-`none` when no route changed application-level security behavior.
+`none` when no route changed application-level security behavior. Name the rows left for the code scan (`carry-forward.md`).
 
 ## Residual families
 
@@ -82,7 +82,16 @@ the verified clearance milestone has been reached independently of the closeout 
 
 ## Decisions and authority
 
-List who decided each checkpoint, the delegation grant if any, and every plan change decision.
+List who decided each checkpoint, the delegation grant if any, and every plan change decision. List every
+decision that starts `Later line not taken:` with its measured size.
+
+## Framework feedback
+
+| Round | Material plan review finding | Class |
+| --- | --- | --- |
+| `<n>` | `<the finding in one line>` | `<mechanical or judgment>` |
+
+Or the line `No material plan review finding.`
 
 ## Review
 

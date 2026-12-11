@@ -27,7 +27,7 @@ npm run verify:fixes      # exit 0 = all fixed, 1 = still vulnerable
 ```
 
 Override the target with `APP_URL` (e.g. `APP_URL=http://localhost:8899 npm test`).
-Requires Node 20+ (uses the built-in `node --test` runner and global `fetch`).
+Requires Node 22+ (uses the built-in `node --test` runner and global `fetch`).
 The JWT lab signs a token with `jsonwebtoken` from the app's own node_modules.
 
 ## What each test documents

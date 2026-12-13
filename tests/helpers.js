@@ -1,5 +1,5 @@
 // Shared helpers for the NodeBazaar lab tests.
-// Plain fetch (Node 22 global) against a RUNNING app — no supertest, no app
+// Plain fetch (Node global) against a RUNNING app — no supertest, no app
 // import: the suite documents exploits against the deployed stack, exactly as
 // an attacker sees it.
 "use strict";

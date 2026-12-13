@@ -24,7 +24,7 @@ pool:
 # job, including pull-request validation builds from forks.
 variables:
   - name: nodeVersion
-    value: '22'
+    value: '24'
   - group: nodebazaar-deploy           # variable group holding DEPLOY_API_KEY
 
 steps:

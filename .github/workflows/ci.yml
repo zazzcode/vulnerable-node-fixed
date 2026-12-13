@@ -32,7 +32,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4        # VULN (3): mutable tag
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Install and test
         run: |

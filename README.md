@@ -117,7 +117,7 @@ bash smoke.sh         # container hardening smoke (non-root, read-only fs)
 
 ## Stack
 
-- Node.js 22 + Express 4 (server-rendered EJS UI + small JSON API)
+- Node.js 24 LTS + Express 4 (server-rendered EJS UI + small JSON API)
 - PostgreSQL via `pg`
 - MongoDB (tag filter / NoSQL lab)
 - Plain CSS + vanilla JS, no build step, zero frontend dependencies

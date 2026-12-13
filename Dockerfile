@@ -1,5 +1,5 @@
-# NodeBazaar app image. Node 22 slim; deps copied first for layer caching.
-FROM node:22-slim
+# NodeBazaar app image. Node 24 LTS slim; deps copied first for layer caching.
+FROM node:24-slim
 
 # OCI labels
 LABEL org.opencontainers.image.title="vulnerable-nodejs" \

@@ -13,14 +13,13 @@ router.get("/login", (req, res) => {
 
 // VULN (A05): login goes straight into concatenated SQL. Try
 //   username: ' OR '1'='1
-// VULN (A09): the username is logged raw, so CRLF/carriage tricks forge log lines.
 // VULN (A01): the login error message echoes the raw SQL error back to the user.
 // SAFE: parameterized query, structured logging of a sanitized user id,
 // generic "invalid credentials" message.
 router.post("/login/auth", async (req, res) => {
   const user = req.body.username;
   const password = req.body.password;
-  console.log(`[auth] login attempt user=${user} password=${password}`); // VULN (A09): password in logs
+  console.log("[auth] login attempt");
   try {
     const { rows } = await db.login(user, password);
     if (rows.length === 0) throw new Error("User not found");
